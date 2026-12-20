@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova Harbor Labs · HR &amp; IT Helpdesk (local demo)</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">NH</div>
+        <div class="brand-text">
+          <h1>Nova Harbor Labs <span class="muted">· HR &amp; IT Helpdesk</span></h1>
+          <p class="tagline">Local demo · cited policy answers · your own leave balance · synthetic data only</p>
+        </div>
+      </div>
+      <div class="identity-chip" id="identity-chip" title="Server-controlled demo identity. Other employees cannot be looked up.">
+        <span class="identity-dot" aria-hidden="true"></span>
+        <span>Demo employee <strong id="demo-employee-id">…</strong></span>
+      </div>
+    </header>
+
+    <div id="config-banner" class="banner banner-info hidden" role="status"></div>
+
+    <main class="layout">
+      <section class="card chat-panel" aria-label="Chat">
+        <div class="examples-wrap">
+          <span class="examples-label">Try asking</span>
+          <div class="examples" id="examples"></div>
+        </div>
+
+        <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <div id="voice-banner" class="banner banner-error hidden" role="alert"></div>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <button type="button" id="record-button" class="btn btn-record" aria-pressed="false" title="Record a voice question (uses your microphone)">
+            <span class="record-dot" aria-hidden="true"></span>
+            <span id="record-label">Record</span>
+          </button>
+          <label class="sr-only" for="message-input">Ask a question</label>
+          <textarea id="message-input" rows="1" placeholder="Ask about leave, hybrid work, password resets, or IT support…"></textarea>
+          <button type="submit" id="send-button" class="btn btn-primary">Send</button>
+        </form>
+        <div class="composer-meta">
+          <label class="toggle" for="speak-toggle">
+            <input type="checkbox" id="speak-toggle">
+            <span>Speak typed replies (AI voice)</span>
+          </label>
+          <span id="record-status" class="muted small" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <aside class="card sources-panel" aria-label="Cited sources">
+        <div class="sources-header">
+          <h2>Sources</h2>
+          <p class="muted small">Policy answers are checked against the retrieved sections. Click a citation or a card to inspect the exact text used.</p>
+        </div>
+        <div id="sources-list" class="sources-list">
+          <p class="empty-state" id="sources-empty">Cited policy sections will appear here after a policy question.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      Synthetic demo data only — no real employee records or live HR systems. Voice replies are AI-generated. Do not enter real personal or secret data.
+    </footer>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

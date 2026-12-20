@@ -1,0 +1,52 @@
+# Local demo stack: PostgreSQL (synthetic HR data) + the helpdesk app.
+# Usage:
+#   Copy-Item .env.example .env   # then set PROVIDER's key in .env (GEMINI_API_KEY; optional for startup)
+#   docker compose up -d --build
+#   Open http://localhost:8000
+#
+# Local demo credentials only. Services bind to 127.0.0.1.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: helpdesk_admin
+      POSTGRES_PASSWORD: helpdesk_admin_local_dev
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helpdesk_admin -d helpdesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the compose network the app talks to the "db" service as the
+      # least-privilege helpdesk_mcp role (no table privileges).
+      MCP_DATABASE_URL: postgresql://helpdesk_mcp:helpdesk_mcp_local_dev@db:5432/helpdesk
+      CHROMA_DIR: /app/data/chroma
+      POLICY_DIR: /app/policies
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - chroma_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  chroma_data:

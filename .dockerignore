@@ -1,0 +1,14 @@
+# Build context trim: the image only needs requirements.txt, app/, policies/, scripts/.
+.venv
+.env
+.env.*
+data
+evaluation
+tests
+node_modules
+__pycache__
+*.pyc
+.pytest_cache
+.git
+*.log
+README.md

@@ -1,0 +1,16 @@
+[project]
+name = "nova-harbor-helpdesk"
+version = "1.0.0"
+description = "Local, explainable HR/IT helpdesk demo: cited policy RAG, MCP leave lookup, guardrails and voice (synthetic data)."
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra"
+markers = [
+    "integration: needs the local PostgreSQL demo database (docker compose up -d db)",
+    "smoke: optional real-provider smoke tests (never run without credentials)",
+]
