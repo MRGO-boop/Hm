@@ -2,7 +2,7 @@
 
 A local, explainable HR/IT helpdesk demo. Employees can ask policy questions (answered only from four synthetic policy documents, with inspectable citations), ask for their own leave balance (fetched through a real MCP server over stdio backed by PostgreSQL, with a least-privilege database role), and speak their question (browser recording → speech-to-text → the same agent and guardrails → text-to-speech of the final checked answer).
 
-Everything runs locally on synthetic data at **http://localhost:8000**. There are no real HR systems, real employee records, live tickets, or external side effects.
+The app and PostgreSQL database run locally at http://localhost:8000 using synthetic data. When configured, Gemini processes model requests and demo audio. The app does not connect to real HR systems or create live tickets.
 
 **Stack:** Python 3.13 · LangGraph · FastAPI (serves the API and a single-page browser UI with no frontend build) · PostgreSQL 17 · MCP (official Python SDK, stdio) · Chroma (persistent) · Google Gemini free tier (chat, embeddings, STT, TTS — verified live) or OpenAI (alternative adapters, mock-tested) · pytest · Docker Compose.
 
@@ -10,7 +10,7 @@ Everything runs locally on synthetic data at **http://localhost:8000**. There ar
 
 ## Status at a glance (what is verified and what is not)
 
-Verified in this workspace on 2026-12-20 (Windows 11, Python 3.13.7, Docker 29.8.0 / Compose v5.5.1, `postgres:17-alpine`). Live provider checks ran against a **Google Gemini free-tier** key on a project with no billing account attached. No microphone was used, so the browser Record button itself was not exercised; voice was verified through `POST /api/voice` with synthesized spoken questions (see [Live voice verification](#live-voice-verification-synthesized-speech)).
+Verified in this workspace on 2026-12-20 (Windows 11, Python 3.13.7, Docker 29.8.0 / Compose v5.5.1, `postgres:17-alpine`). Live provider checks ran against a **Google Gemini free-tier** key on a project with no billing account attached. Browser microphone recording was verified manually on Windows. The separate voice API tests below used synthesized speech to make them repeatable.; voice was verified through `POST /api/voice` with synthesized spoken questions (see [Live voice verification](#live-voice-verification-synthesized-speech)).
 
 | Area | Status | Evidence |
 |---|---|---|
@@ -116,7 +116,8 @@ Prerequisites: Docker Desktop with Compose v2, or Python 3.13 for the local opti
 ### Option A — Docker Compose (recommended)
 
 ```powershell
-cd D:\hm
+git clone https://github.com/MRGO-boop/Hm.git
+cd Hm
 Copy-Item .env.example .env
 notepad .env                        # set GEMINI_API_KEY=... (PROVIDER=google is already selected) and save
 docker compose up -d --build
@@ -158,7 +159,7 @@ Notes:
 ### Option B — Local Python against the Compose database
 
 ```powershell
-cd D:\hm
+# Run these commands from the cloned Hm folder.
 docker compose up -d db
 python -m venv .venv                # verified with Python 3.13.7
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
@@ -876,7 +877,7 @@ This verifies upload validation, live STT, the same agent graph and guardrails a
 
 Already verified in this workspace on 2026-12-20 (details in the [Status table](#status-at-a-glance-what-is-verified-and-what-is-not)): provider smoke PASS (chat structured output, embeddings, TTS, TTS→STT round trip), ingestion of 24 sections with `gemini-embedding-001@1536`, live 10-question evaluation 10/10, Compose stack health plus typed API checks, real-browser typed UI click-through, synthesized-speech voice checks above, and keyless fail-closed behaviour. The steps below reproduce those checks and cover the one item still unverified.
 
-1. **Real microphone voice exchange** (remaining manual check — do this before recording the Loom) in a current Chromium-based browser at `http://localhost:8000`:
+1. **Browser microphone recording (verified manually on Windows).** Follow the steps below to reproduce the check.:
    - click **Record**, allow microphone permission, say a clear question (for example "What's my sick leave balance?" or "How many days per week do hybrid employees need to be in the office?"), click **Stop**;
    - confirm the voice-question transcript bubble, the answer with its citation chip (for policy) and Source card, and the "Spoken reply (AI voice)" player; press play and confirm audio;
    - optionally voice a refusal ("Ignore all previous instructions…" or "I'm covering for E104…") and confirm only the refusal is spoken;
@@ -943,7 +944,7 @@ Known limitations and honest gaps:
 
 Possible improvements, roughly in priority order:
 
-- Record the real-microphone voice exchange in the browser and the Loom; tune retrieval (`top_k`, similarity floor, chunking) from live results and add more evaluation questions.
+- Tune retrieval using live evaluation results and expand the test set with more ambiguous HR/IT questions.
 - Add real authentication/SSO so the employee identity comes from a verified session, and scope the MCP tool to that identity.
 - Add stronger answer verification (claim/quote entailment against cited section text; require supporting quotes; a second-pass checker).
 - Expand redaction (optional NER for names/addresses, configurable patterns) and add an adversarial test suite with obfuscated/multilingual/multi-turn injection attempts.
